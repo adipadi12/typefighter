@@ -1,4 +1,5 @@
 import create from 'zustand'
+
 import {
   PlayerState, CombatState, ActionType,
   TypingResult
@@ -51,9 +52,14 @@ export const useGameStore = create<GameState>((set, get) => ({
 
   setCurrentInput: (input) => {
     const typingStore = get().typing
-    typingStore.setCurrentInput(input)
-    const result = get().processTypingInput(input)
-    get().triggerAction(result.action || ActionType.SLASH, input)
+
+    // Set current input and start typing session if not already typing
+    if (!typingStore.isTyping && input.trim()) {
+      typingStore.setCurrentInput(input)
+      typingStore.setTyping(true, Date.now())
+    } else if (typingStore.isTyping) {
+      typingStore.setCurrentInput(input)
+    }
   },
 
   triggerAction: (action: ActionType, input: string): TypingResult => {

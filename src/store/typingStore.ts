@@ -18,7 +18,7 @@ interface TypingState {
   actionHistory: string[]
 
   setCurrentInput: (input: string) => void
-  setTyping: (isTyping: boolean) => void
+  setTyping: (isTyping: boolean, startTime?: number) => void
   addStreak: (amount: number) => void
   resetStreak: () => void
   setWPM: (wpm: number) => void
@@ -49,7 +49,7 @@ export const useTypingStore = create<TypingState>((set, get) => ({
 
   setCurrentInput: (input) => set({ currentInput: input }),
 
-  setTyping: (isTyping) => set({ isTyping }),
+  setTyping: (isTyping, startTime?) => set({ isTyping, startTime }),
 
   addStreak: (amount) =>
     set((state) => {

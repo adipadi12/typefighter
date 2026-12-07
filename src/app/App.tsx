@@ -27,7 +27,6 @@ const App: React.FC = () => {
     currentTurn,
     typing,
     setCurrentInput,
-    triggerAction,
     resetRound,
     updateCombatState,
     setWinner,
@@ -62,22 +61,17 @@ const App: React.FC = () => {
 
   const handleInput = (input: string) => {
     setCurrentInput(input)
-    const result = triggerAction(ActionType.SLASH, input)
-
-    if (result.action) {
-      addToHistory(result.action)
-    }
 
     setTyping({
       ...typing,
       currentInput: '',
-      streak: result.streak ?? typing.streak,
-      maxStreak: result.maxStreak ?? typing.maxStreak,
-      combo: result.combo ?? typing.combo,
-      maxCombo: result.maxCombo ?? typing.maxCombo,
-      wpm: result.wpm ?? typing.wpm,
-      accuracy: result.accuracy ?? typing.accuracy,
-      lastResult: result,
+      streak: typing.streak,
+      maxStreak: typing.maxStreak,
+      combo: typing.combo,
+      maxCombo: typing.maxCombo,
+      wpm: typing.wpm,
+      accuracy: typing.accuracy,
+      lastResult: typing.lastResult,
     })
 
     if (isGameOver()) {
