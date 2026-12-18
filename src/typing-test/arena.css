@@ -1,0 +1,105 @@
+.arena {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 18px;
+  margin: 24px 0;
+  height: clamp(275px, 37vh, 360px);
+  background:
+    radial-gradient(ellipse at 12% 70%, #c239282e, transparent 49%),
+    radial-gradient(ellipse at 88% 70%, #278fff38, transparent 49%),
+    linear-gradient(#121322, #27273d 68%, #141423);
+  color: white;
+  user-select: none;
+}
+.arena canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ring-lights {
+  position: absolute;
+  inset: 0;
+  background:
+    conic-gradient(from 120deg at 23% 20%, transparent, #ffede317 18deg, #fff1 32deg, transparent 42deg),
+    conic-gradient(from 198deg at 77% 20%, transparent, #e3faff17 18deg, #fff1 32deg, transparent 42deg);
+  mask-image: linear-gradient(transparent 14%, black 39%, transparent 90%);
+}
+.ring-lights::after, .ring-lights::before {
+  content: '';
+  position: absolute;
+  left: 23%; top: 22%; width: 9%; height: 14px;
+  transform: rotate(-18deg);
+  background: radial-gradient(circle, white 18%, #fff8 32%, transparent 60%) center / 16.66% 100%;
+  filter: drop-shadow(0 0 6px #fff);
+}
+.ring-lights::after { left: auto; right: 23%; transform: rotate(18deg); }
+.ropes {
+  position: absolute;
+  inset: 43% 0 22%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  background: radial-gradient(circle, #ffffff24 1px, transparent 2px) center / 13px 11px;
+  mask-image: linear-gradient(transparent, black 24%);
+}
+.ropes i {
+  height: 4px;
+  background: linear-gradient(90deg, #f8543b, #a9616955 39%, #6386a455 61%, #38a2ef);
+  box-shadow: 0 2px 4px #0008;
+}
+.ropes i:nth-child(2) { background: linear-gradient(90deg, #dbc2c4, #9394bc44 40% 60%, #b8cae0); }
+.ropes::before, .ropes::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 13% auto 0 9%;
+  width: clamp(16px, 3%, 38px);
+  border-radius: 7px;
+  background: linear-gradient(90deg,#6c2325,#d95140 28%,#99292b 82%,#501b22);
+  box-shadow: inset 0 3px 1px #ffffff40, 0 2px 8px #0005;
+}
+.ropes::after { left: auto; right: 9%; background: linear-gradient(90deg,#123f69,#247ebc 40%,#104373); }
+.mat {
+  position: absolute;
+  inset: 77% 0 0;
+  border-top: 2px solid #ffffff26;
+  background: radial-gradient(ellipse at 50% -50%, #626583, #30334d 54%, #161728);
+}
+.fight-hud {
+  position: absolute;
+  inset: 17px 4% auto;
+  display: grid;
+  align-items: start;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 3%;
+}
+.fight-hud b { font-size: 1.55rem; letter-spacing: -.05em; font-style: italic; margin-top: 5px; }
+.fighter-name { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px; }
+.fighter-name strong { text-transform: uppercase; font-size: 1rem; letter-spacing: .05em; }
+.fighter-name span, .hit-count { font: 500 .8rem var(--mono); }
+.hit-count { color: #d0d0dd; }
+.hp-track { background: #ffffff25; height: 10px; margin-bottom: 4px; border-radius: 2px; overflow: hidden; mask: repeating-linear-gradient(90deg, black 0 calc(10% - 2px), transparent 0 10%); }
+.hp-track div { background: #ff674b; height: 100%; }
+.fighter-meter:last-child { text-align: right; }
+.fighter-meter:last-child .fighter-name { flex-direction: row-reverse; }
+.fighter-meter:last-child .hp-track div { margin-left: auto; background: #49bdff; }
+.fight-caption, .no-webgl { position: absolute; bottom: 3%; width: 100%; text-align: center; color: #f4f4ff; font-size: .83rem; font-weight: 550; }
+.no-webgl { bottom: 50%; }
+@media (max-width: 690px) {
+  .arena { margin: 14px 0; height: min(72vw, 270px); }
+  .fight-hud { top: 9px; }
+  .fighter-name strong, .fight-caption { font-size: .75rem; }
+  .fighter-name span, .hit-count { font-size: .67rem; }
+  .hp-track { height: 7px; margin: 0; }
+  .fight-hud b { font-size: 1rem; }
+  .ring-lights { display: none; }
+}
+.fighter-name strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fighter-name span { flex-shrink: 0; }
+.fighter-meter { min-width: 0; }
+.confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.confetti i { position: absolute; top: -16px; width: 7px; height: 13px; animation: confetti-fall linear forwards; }
+@keyframes confetti-fall {
+  50% { transform: translate(-20px, 22vh) rotate(240deg) rotateY(180deg); }
+  100% { transform: translate(15px, max(420px, 46vh)) rotate(540deg) rotateY(470deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .confetti { display: none; }
+}

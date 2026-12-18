@@ -4,11 +4,12 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test tests/*.test.mjs",
     "dev": "vite",
     "build": "tsc --noEmit -p tsconfig.typing-test.json && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit -p tsconfig.typing-test.json"
+    "typecheck": "tsc --noEmit -p tsconfig.typing-test.json",
+    "start": "node --env-file-if-exists=.env server/start.ts"
   },
   "repository": {
     "type": "git",
@@ -17,7 +18,7 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
+  "type": "module",
   "bugs": {
     "url": "https://github.com/adipadi12/typefighter/issues"
   },
@@ -27,6 +28,7 @@
     "@react-three/fiber": "^9.8.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "ws": "^8.23.2",
     "zustand": "^5.1.0"
   },
   "devDependencies": {
@@ -34,6 +36,7 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.187.0",
+    "@types/ws": "^8.18.2",
     "@vitejs/plugin-react": "^6.2.1",
     "three": "^0.187.0",
     "typescript": "^7.0.2",

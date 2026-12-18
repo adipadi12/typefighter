@@ -1,107 +1,39 @@
-# How to Run TypeFighter
+# Run Typefighter
 
-## Prerequisites
+Use Node.js 22.18+ or 24+ with npm. The server and tests use Node’s built-in TypeScript support.
 
-- Node.js (v20 or recommended v22+)
-- npm, yarn, or pnpm
+## Play on two devices
 
-## Installation
+Run these commands on one computer.
 
-1. **Install dependencies:**
-
-```bash
-npm install
-```
-
-or
-
-```bash
-yarn install
-```
-
-## Running the Project
-
-### Development Mode
-
-Start the Vite development server:
-
-```bash
-npm run dev
-```
-
-The app will be available at `http://localhost:5173/`
-
-### Production Build
-
-Build the project for production:
-
-```bash
+```sh
+npm ci
 npm run build
+npm start
 ```
 
-The built files will be in the `dist/` directory.
+1. Open `http://localhost:4173` on that computer. On the second device on the same network, use the host computer’s LAN address, for example `http://192.168.1.12:4173`.
+2. Both players open **Multiplayer**. Click **Find random match** to join the queue on this server. For a private match, use different names. One clicks **Create room** and shares the six-character code. The other enters the code and clicks **Join room**. Waiting rooms expire in five minutes.
+3. Both players get the same words after a three-second countdown. Press Space to submit each word. Every exact match scores one hit. Ten hits end the match immediately. After 60 seconds, the player with more hits wins. Equal scores are a draw.
+4. **Leaderboard** shows the best 50 match wins, registered players ranked by wins, and recent solo tests. Leaving a match cancels it. Draws count on profiles.
 
-### Preview Production Build
+## Accounts and store
 
-Preview the production build locally:
+Use **Sign in → Create account**. Save your password in a password manager. Password reset and email verification are not implemented. Guest history stays in this browser. Signed-in solo tests, multiplayer records, inventory, equipped items and balances follow your account on this server. New players get 250 Typucks. Select a cosmetic in **Store**, preview it, then choose **Buy & equip**. You can remove and re-equip owned items for free.
 
-```bash
-npm run preview
-```
+See [Razorpay setup](PAYMENTS.md) before enabling real-money purchases. Leave checkout disabled for LAN play and use HTTPS for real accounts.
 
-Available at `http://localhost:4173/`
+## Hosting
 
-## Project Structure
+`npm start` serves the compiled site and WebSockets from one Node process. Rebuild and restart after changes. Set `PORT` to change the default port or `HOST=127.0.0.1` to limit access to this machine. For remote play, use a Node host with HTTPS and WebSocket support. Forward the original Host header and WebSocket upgrades on `/duel`. A static upload of `dist` alone supports solo play only.
 
-- `src/` - Source code
-  - `app/` - React components (App.tsx, main menu, HUD, results)
-  - `components/` - UI components
-  - `game/` - Game logic (typing, combat)
-  - `store/` - Zustand state management
-  - `types/` - TypeScript type definitions
-- `vite.config.ts` - Vite configuration
-- `package.json` - Project dependencies and scripts
+Keep one running instance. Rooms are in memory and restarting cancels active matches. The default scoreboard file is `~/.typefighter-leaderboard.json`. Set `TYPEFIGHTER_BOARD` to a writable file on persistent storage outside the site directory to keep scores across redeployments. The server checks submitted words, ordering and deadlines. Guest names are unverified and automated typing is possible, so the ranking is intended for casual play.
 
-## Dependencies
+Account data is in SQLite at `~/.typefighter.sqlite`. Set `TYPEFIGHTER_DB` to a persistent absolute path outside the site. Create its parent directory first. Back up both this database and the match scoreboard. Use SQLite’s online backup or stop the server before copying the database and its WAL files. Set `PUBLIC_ORIGIN` to your exact HTTPS origin for Internet play. Forward `/api/*` to the same server as `/duel`. All players need to visit that same deployment for random matchmaking. Local development and production should use separate data files.
 
-Key dependencies:
-- `react` and `react-dom` - UI framework
-- `@react-three/fiber` and `@react-three/drei` - Three.js React integration
-- `zustand` - State management
-- `three` - 3D graphics library
+## Development
 
-## Troubleshooting
-
-### Common Issues
-
-1. **TypeScript errors during development:**
-   - The project uses `tsc --noEmit` for type checking
-   - Run `npx tsc --noEmit` to check for type errors
-
-2. **Vite config warning about ESM:**
-   - The config uses `configLoader: 'native'` which may show warnings
-   - This is non-blocking and the app runs normally
-
-3. **Port 5173 already in use:**
-   - Kill any existing vite process: `pkill -f "vite dev"`
-   - Or change the port in `vite.config.ts`
-
-### Development Commands Reference
-
-| Command | Description |
-|---------|-------------|
-| `npm run dev` | Start Vite dev server |
-| `npm run build` | Build for production |
-| `npm run preview` | Preview production build |
-| `npm test` | Run tests (currently: "Error: no test specified") |
-
-## Project State
-
-This is a typing fighter game built with React + Three.js + Vite. The game features:
-- Two-player typing combat
-- Stamina/health system
-- Combo streaks
-- WPM and accuracy tracking
-- Parry/dodge/counter mechanics
-
-The project was initialized with a git commit history showing the initial setup of all source files.
+- `npm run dev` starts Vite with multiplayer support.
+- `npm run typecheck` checks the browser and server code.
+- `npm test` runs the combat and multiplayer tests.
+- `npm run preview` serves a local preview of the build.

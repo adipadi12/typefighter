@@ -21,3 +21,8 @@ node_modules
 /dist/
 .vercel
 .env*
+
+!.env.example
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal

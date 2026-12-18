@@ -1,3 +1,5 @@
+import { advanceFight, koHits, newFight, submitWord, type Fight } from './fight.ts'
+
 export const modes = ['time', 'words', 'quote'] as const
 export type Mode = typeof modes[number]
 export type Theme = 'light' | 'dark'
@@ -79,6 +81,8 @@ export function makeWords(settings: Settings, length: number, first = false, pre
 }
 
 export interface Run {
+  online?: boolean
+  fight: Fight
   settings: Settings
   words: string[]
   index: number
@@ -100,21 +104,28 @@ export function createRun(settings: Settings, first = false, lastPassage = ''): 
     : makeWords(settings, settings.mode === 'time' ? 100 : settings.wordCount, useOpening)
 
   return {
-    settings, words, index: 0, draft: '', submitted: [], correctChars: 0, rawChars: 0,
+    fight: newFight(), settings, words, index: 0, draft: '', submitted: [], correctChars: 0, rawChars: 0,
     hits: 0, misses: 0, startedAt: null, finishedAt: null,
     id: globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`,
   }
 }
 
 export function expire(run: Run, now: number): Run {
-  if (run.settings.mode !== 'time' || run.startedAt === null || run.finishedAt !== null) return run
-  const deadline = run.startedAt + run.settings.duration * 1000
-  return now >= deadline ? { ...run, finishedAt: deadline } : run
+  if (run.online || run.startedAt === null || run.finishedAt !== null) return run
+  const deadline = run.settings.mode === 'time' ? run.startedAt + run.settings.duration * 1000 : Infinity
+  const elapsed = Math.min(now, deadline) - run.startedAt
+  let fight = advanceFight(run.fight, elapsed)
+  if (fight.aiHits >= koHits) return { ...run, fight, finishedAt: run.startedAt + fight.nextAttack }
+  if (now >= deadline) {
+    if (run.draft === run.words[run.index]) fight = submitWord(fight, true, elapsed)
+    return { ...run, fight, finishedAt: deadline }
+  }
+  return fight === run.fight ? run : { ...run, fight }
 }
 
 export function editRun(previous: Run, value: string, now: number): Run {
   const run = expire(previous, now)
-  if (run.finishedAt !== null) return run
+  if (run.finishedAt !== null || run.index >= run.words.length) return run
   if (run.draft.startsWith(value)) return { ...run, draft: value }
   if (!value.startsWith(run.draft)) return run
 
@@ -133,23 +144,26 @@ export function editRun(previous: Run, value: string, now: number): Run {
     if (character !== ' ') {
       next.draft += character
       if (next.settings.mode !== 'time' && next.index === next.words.length - 1 && next.draft === target) {
+        next.fight = submitWord(next.fight, true, now - next.startedAt)
         next.finishedAt = now
         break
       }
     } else {
+      if (!next.online) next.fight = submitWord(next.fight, correct, now - next.startedAt)
       newWords ??= [...next.submitted]
       newWords.push(next.draft)
       next.correctChars += correct ? target.length + 1 : 0
       next.rawChars += next.draft.length + 1
       next.draft = ''
       next.index++
-      if (next.index === next.words.length) {
+      if (next.online && next.index === next.words.length) break
+      if (next.fight.playerHits >= koHits || next.index === next.words.length) {
         next.finishedAt = now
         break
       }
     }
 
-    if (next.settings.mode === 'time' && next.index >= next.words.length - 35) {
+    if (!next.online && next.settings.mode === 'time' && next.index >= next.words.length - 35) {
       next.words = [...next.words, ...makeWords(next.settings, 100, false, next.words.at(-1))]
     }
   }

@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.json",
-  "compilerOptions": { "types": ["vite/client", "node"] },
-  "include": ["src/typing-test", "vite.config.mts"]
+  "compilerOptions": { "allowImportingTsExtensions": true, "types": ["vite/client", "node"] },
+  "include": ["src/typing-test", "server", "vite.config.mts"]
 }
